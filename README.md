@@ -1,142 +1,123 @@
 # SixBee HealthTech — Appointments System
 
-A simple web application for managing patient appointment bookings. Built as a technical assessment for SixBee HealthTech.
+A web application for managing patient appointment bookings. Built as a technical assessment for SixBee HealthTech.
 
 ## Stack
 
-- **ASP.NET Core 9 MVC** with Razor Views
-- **PostgreSQL** (via Docker)
-- **Entity Framework Core 9** (code-first migrations)
-- **Cookie-based authentication** with `PasswordHasher<T>`
-- **Tailwind CSS v4** for styling
-- **Docker Compose** for local setup
-- **xUnit** for unit tests
+| Layer | Technology |
+|-------|-----------|
+| Backend | ASP.NET Core 9 MVC, Razor Views |
+| Database | PostgreSQL 16 |
+| ORM | Entity Framework Core 9 (code-first) |
+| Auth | Cookie auth + `PasswordHasher<T>` |
+| CSS | Tailwind CSS v4 |
+| Tests | xUnit, EF Core InMemory |
+| Infra | Docker Compose |
 
-## Quick Start (Docker Compose)
+## Quick Start
 
-The fastest way to run the app:
+### Option A: Docker Compose (recommended)
 
 ```bash
 docker compose up --build
 ```
 
-This starts both PostgreSQL and the application. The app is available at **http://localhost:5000**.
+Open **http://localhost:5000**. Migrations and admin seeding run automatically.
 
-Migrations and admin seeding run automatically on startup.
+### Option B: Local development
 
-## Local Development Setup
-
-### Prerequisites
-
-- [.NET 9 SDK](https://dotnet.microsoft.com/download/dotnet/9.0)
-- [Node.js 18+](https://nodejs.org/) (for Tailwind CSS)
-- [Docker](https://www.docker.com/) (for PostgreSQL)
-
-### 1. Start PostgreSQL
+Prerequisites: [.NET 9 SDK](https://dotnet.microsoft.com/download/dotnet/9.0), [Node.js 18+](https://nodejs.org/), [Docker](https://www.docker.com/)
 
 ```bash
+# 1. Start PostgreSQL
 docker compose up db -d
+
+# 2. Build CSS
+npm install && npm run css:build
+
+# 3. Run the app
+cd src/SixBee.App && dotnet run
 ```
 
-### 2. Install npm dependencies and build CSS
+Open **http://localhost:5043** (or the port shown in console output).
 
-```bash
-npm install
-npm run css:build
-```
-
-### 3. Run the application
-
-```bash
-cd src/SixBee.App
-dotnet run
-```
-
-The app starts at **http://localhost:5062** (or the port shown in console output).
-
-### 4. Run tests
+### Run tests
 
 ```bash
 dotnet test
 ```
 
+## Admin Credentials
+
+Seeded on first run — no registration flow exists.
+
+| Field    | Value              |
+|----------|--------------------|
+| Email    | admin@sixbee.co.uk |
+| Password | Admin123!          |
+
+## Key Routes
+
+| Route | Access | Purpose |
+|-------|--------|---------|
+| `/` | Public | Patient appointment booking form |
+| `/booking/success` | Public | Submission confirmation |
+| `/account/login` | Public | Admin login |
+| `/admin` | Authenticated | Appointments table (approve, edit, delete) |
+| `/admin/edit/{id}` | Authenticated | Edit appointment form |
+
 ## Database
 
-### Connection string
-
-Development connection string (configured in `appsettings.Development.json`):
+Development connection string (`appsettings.Development.json`):
 
 ```
 Host=localhost;Port=5432;Database=sixbee;Username=sixbee;Password=sixbee_dev
 ```
 
-### Migrations
-
-Migrations run automatically on startup. To apply manually:
+Migrations apply automatically on startup. Manual commands:
 
 ```bash
 dotnet ef database update --project src/SixBee.App
+dotnet ef migrations add <Name> --project src/SixBee.App
 ```
-
-To add a new migration:
-
-```bash
-dotnet ef migrations add MigrationName --project src/SixBee.App
-```
-
-## Admin Credentials
-
-A default admin user is seeded on first run:
-
-| Field    | Value                |
-|----------|----------------------|
-| Email    | admin@sixbee.co.uk   |
-| Password | Admin123!            |
-
-## Features
-
-### Patient Booking (Public)
-- Appointment booking form at `/`
-- All fields required with server-side validation
-- Past dates rejected
-- Success confirmation after submission
-
-### Admin Area (Protected)
-- Login at `/account/login`
-- Appointments table ordered by date at `/admin`
-- Approve appointments (row turns green)
-- Edit appointments (pre-populated form)
-- Delete appointments (with confirmation)
-- Nav bar with logout
 
 ## Project Structure
 
 ```
 src/SixBee.App/
-  Controllers/        BookingController, AccountController, AdminController
-  Models/             Appointment, AdminUser, AppointmentStatus
-  ViewModels/         BookingFormViewModel, LoginViewModel, AppointmentEditViewModel
-  Services/           AppointmentService, AuthService
-  Data/               AppDbContext, SeedData, Migrations
-  Views/              Razor views for each controller
+  Controllers/     BookingController, AccountController, AdminController
+  Models/          Appointment, AdminUser, AppointmentStatus
+  ViewModels/      BookingFormViewModel, LoginViewModel, AppointmentEditViewModel
+  Services/        AppointmentService, AuthService (+ interfaces)
+  Data/            AppDbContext, SeedData, Migrations/
+  Views/           Razor views per controller + shared layout
 
 tests/SixBee.App.Tests/
-  Services/           AppointmentService tests
-  ViewModels/         BookingFormViewModel validation tests
+  Services/        AppointmentService tests (7 tests)
+  ViewModels/      BookingFormViewModel validation tests (3 tests)
 ```
 
 ## Assumptions and Trade-offs
 
-1. **No ASP.NET Core Identity** — Identity scaffolds 7+ tables and extensive plumbing. For a single admin user with no registration, `PasswordHasher<T>` + cookie middleware is simpler, fully framework-native, and easier to explain.
+1. **No ASP.NET Core Identity** — Identity scaffolds 7+ tables for user/role management. For one admin user with no registration, `PasswordHasher<T>` + cookie middleware is simpler, still framework-native, and easier to explain.
 
-2. **No repository pattern** — EF Core's `DbSet<T>` already provides repository semantics. An extra abstraction layer adds no value for this scope.
+2. **No repository pattern** — `DbSet<T>` already provides repository semantics. A wrapper adds indirection without value at this scale.
 
-3. **Hard deletes** — The spec says "removes the appointment". No soft-delete mechanism is implemented.
+3. **Service layer accepts entities, not ViewModels** — Controllers map ViewModels to domain entities before calling services. This keeps the service layer decoupled from the presentation layer.
 
-4. **No pagination** — Not required by the spec. The table shows all appointments.
+4. **Hard deletes** — The spec says "removes the appointment". Soft deletes would add complexity without a stated requirement.
 
-5. **Auto-migration on startup** — Suitable for a development/assessment context. In production, migrations would be applied via a deployment pipeline.
+5. **No pagination** — Not in the spec. All appointments render in a single table.
 
-6. **Single admin user seeded** — No registration flow as per the spec. Additional admins would require direct database insertion.
+6. **Auto-migration on startup** — Appropriate for development and assessment. In production, migrations would run in a deployment pipeline.
 
-7. **Server-rendered only** — Razor views with no JavaScript framework. Keeps complexity low and the app fully functional without client-side rendering.
+7. **Server-rendered only** — No SPA, no JavaScript framework. Razor views keep the stack simple and fully functional without client-side rendering.
+
+8. **UTC throughout** — Timestamps and date validation use `DateTime.UtcNow` consistently.
+
+## Further Reading
+
+- [Assessment specification](docs/assessment-spec.md)
+- [Acceptance checklist](docs/acceptance-checklist.md)
+- [Architecture plan](docs/architecture-plan.md)
+- [Architecture notes (interview prep)](docs/architecture-notes.md)

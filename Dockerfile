@@ -8,10 +8,9 @@ RUN npx @tailwindcss/cli -i src/SixBee.App/wwwroot/css/app.css -o /out/site.css 
 
 FROM mcr.microsoft.com/dotnet/sdk:9.0 AS build
 WORKDIR /src
-COPY SixBee.sln .
 COPY src/SixBee.App/SixBee.App.csproj src/SixBee.App/
-RUN dotnet restore
-COPY . .
+RUN dotnet restore src/SixBee.App/SixBee.App.csproj
+COPY src/ src/
 COPY --from=css /out/site.css src/SixBee.App/wwwroot/css/site.css
 RUN dotnet publish src/SixBee.App/SixBee.App.csproj -c Release -o /app/publish
 
