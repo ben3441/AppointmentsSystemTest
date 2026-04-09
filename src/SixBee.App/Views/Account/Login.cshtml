@@ -6,7 +6,10 @@
 <div class="max-w-sm mx-auto">
     <h1 class="text-2xl font-bold mb-6">Admin Login</h1>
 
-    <div asp-validation-summary="ModelOnly" class="bg-red-50 border border-red-200 text-red-700 rounded p-3 mb-4 text-sm empty:hidden"></div>
+    @if (!ViewData.ModelState.IsValid)
+    {
+        <div asp-validation-summary="ModelOnly" class="bg-red-50 border border-red-200 text-red-700 rounded p-3 mb-4 text-sm"></div>
+    }
 
     <form asp-action="Login" method="post" class="space-y-4">
         <div>

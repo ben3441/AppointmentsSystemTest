@@ -2,7 +2,7 @@ using System.ComponentModel.DataAnnotations;
 
 namespace SixBee.App.ViewModels;
 
-public class AppointmentEditViewModel : IValidatableObject
+public class AppointmentEditViewModel
 {
     public int Id { get; set; }
 
@@ -30,14 +30,4 @@ public class AppointmentEditViewModel : IValidatableObject
     [EmailAddress(ErrorMessage = "Please enter a valid email address.")]
     [Display(Name = "Email Address")]
     public string EmailAddress { get; set; } = string.Empty;
-
-    public IEnumerable<ValidationResult> Validate(ValidationContext validationContext)
-    {
-        if (AppointmentDateTime.HasValue && AppointmentDateTime.Value <= DateTime.Now)
-        {
-            yield return new ValidationResult(
-                "Appointment date must be in the future.",
-                new[] { nameof(AppointmentDateTime) });
-        }
-    }
 }

@@ -2,7 +2,6 @@ using Microsoft.EntityFrameworkCore;
 using SixBee.App.Data;
 using SixBee.App.Models;
 using SixBee.App.Services;
-using SixBee.App.ViewModels;
 
 namespace SixBee.App.Tests.Services;
 
@@ -16,22 +15,25 @@ public class AppointmentServiceTests
         return new AppDbContext(options);
     }
 
+    private static Appointment MakeAppointment(string name = "Test Patient", int daysFromNow = 7)
+    {
+        return new Appointment
+        {
+            PatientName = name,
+            AppointmentDateTime = DateTime.UtcNow.AddDays(daysFromNow),
+            Description = "Test appointment",
+            ContactNumber = "07700900000",
+            EmailAddress = "test@example.com"
+        };
+    }
+
     [Fact]
     public async Task CreateAsync_SavesAppointmentWithPendingStatus()
     {
         using var db = CreateDbContext();
         var service = new AppointmentService(db);
 
-        var model = new BookingFormViewModel
-        {
-            PatientName = "John Smith",
-            AppointmentDateTime = DateTime.Now.AddDays(7),
-            Description = "General checkup",
-            ContactNumber = "07700900000",
-            EmailAddress = "john@example.com"
-        };
-
-        var result = await service.CreateAsync(model);
+        var result = await service.CreateAsync(MakeAppointment("John Smith"));
 
         Assert.Equal(AppointmentStatus.Pending, result.Status);
         Assert.Equal("John Smith", result.PatientName);
@@ -44,16 +46,7 @@ public class AppointmentServiceTests
         using var db = CreateDbContext();
         var service = new AppointmentService(db);
 
-        var model = new BookingFormViewModel
-        {
-            PatientName = "Jane Doe",
-            AppointmentDateTime = DateTime.Now.AddDays(3),
-            Description = "Follow-up",
-            ContactNumber = "07700900001",
-            EmailAddress = "jane@example.com"
-        };
-
-        var result = await service.CreateAsync(model);
+        var result = await service.CreateAsync(MakeAppointment("Jane Doe", 3));
 
         Assert.NotEqual(default, result.CreatedAt);
         Assert.NotEqual(default, result.UpdatedAt);
@@ -65,26 +58,8 @@ public class AppointmentServiceTests
         using var db = CreateDbContext();
         var service = new AppointmentService(db);
 
-        var later = new BookingFormViewModel
-        {
-            PatientName = "Later",
-            AppointmentDateTime = DateTime.Now.AddDays(10),
-            Description = "Later appointment",
-            ContactNumber = "07700900002",
-            EmailAddress = "later@example.com"
-        };
-
-        var earlier = new BookingFormViewModel
-        {
-            PatientName = "Earlier",
-            AppointmentDateTime = DateTime.Now.AddDays(2),
-            Description = "Earlier appointment",
-            ContactNumber = "07700900003",
-            EmailAddress = "earlier@example.com"
-        };
-
-        await service.CreateAsync(later);
-        await service.CreateAsync(earlier);
+        await service.CreateAsync(MakeAppointment("Later", 10));
+        await service.CreateAsync(MakeAppointment("Earlier", 2));
 
         var results = await service.GetAllOrderedByDateAsync();
 
@@ -99,16 +74,7 @@ public class AppointmentServiceTests
         using var db = CreateDbContext();
         var service = new AppointmentService(db);
 
-        var model = new BookingFormViewModel
-        {
-            PatientName = "Test Patient",
-            AppointmentDateTime = DateTime.Now.AddDays(5),
-            Description = "Test",
-            ContactNumber = "07700900004",
-            EmailAddress = "test@example.com"
-        };
-
-        var appointment = await service.CreateAsync(model);
+        var appointment = await service.CreateAsync(MakeAppointment());
         var result = await service.ApproveAsync(appointment.Id);
 
         Assert.True(result);
@@ -133,16 +99,7 @@ public class AppointmentServiceTests
         using var db = CreateDbContext();
         var service = new AppointmentService(db);
 
-        var model = new BookingFormViewModel
-        {
-            PatientName = "To Delete",
-            AppointmentDateTime = DateTime.Now.AddDays(1),
-            Description = "Will be deleted",
-            ContactNumber = "07700900005",
-            EmailAddress = "delete@example.com"
-        };
-
-        var appointment = await service.CreateAsync(model);
+        var appointment = await service.CreateAsync(MakeAppointment("To Delete", 1));
         var result = await service.DeleteAsync(appointment.Id);
 
         Assert.True(result);
@@ -155,32 +112,23 @@ public class AppointmentServiceTests
         using var db = CreateDbContext();
         var service = new AppointmentService(db);
 
-        var model = new BookingFormViewModel
-        {
-            PatientName = "Original Name",
-            AppointmentDateTime = DateTime.Now.AddDays(5),
-            Description = "Original",
-            ContactNumber = "07700900006",
-            EmailAddress = "original@example.com"
-        };
+        var appointment = await service.CreateAsync(MakeAppointment("Original Name"));
 
-        var appointment = await service.CreateAsync(model);
-
-        var editModel = new AppointmentEditViewModel
+        var updated = new Appointment
         {
             Id = appointment.Id,
             PatientName = "Updated Name",
-            AppointmentDateTime = DateTime.Now.AddDays(10),
+            AppointmentDateTime = DateTime.UtcNow.AddDays(10),
             Description = "Updated description",
             ContactNumber = "07700900007",
             EmailAddress = "updated@example.com"
         };
 
-        var result = await service.UpdateAsync(editModel);
+        var result = await service.UpdateAsync(updated);
 
         Assert.True(result);
-        var updated = await service.GetByIdAsync(appointment.Id);
-        Assert.Equal("Updated Name", updated!.PatientName);
-        Assert.Equal("Updated description", updated.Description);
+        var fetched = await service.GetByIdAsync(appointment.Id);
+        Assert.Equal("Updated Name", fetched!.PatientName);
+        Assert.Equal("Updated description", fetched.Description);
     }
 }

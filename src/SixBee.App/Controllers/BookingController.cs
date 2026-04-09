@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Mvc;
+using SixBee.App.Models;
 using SixBee.App.Services;
 using SixBee.App.ViewModels;
 
@@ -27,7 +28,16 @@ public class BookingController : Controller
             return View(model);
         }
 
-        await _appointmentService.CreateAsync(model);
+        var appointment = new Appointment
+        {
+            PatientName = model.PatientName,
+            AppointmentDateTime = model.AppointmentDateTime!.Value,
+            Description = model.Description,
+            ContactNumber = model.ContactNumber,
+            EmailAddress = model.EmailAddress
+        };
+
+        await _appointmentService.CreateAsync(appointment);
         return RedirectToAction(nameof(Success));
     }
 

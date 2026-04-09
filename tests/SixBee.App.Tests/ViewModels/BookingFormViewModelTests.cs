@@ -19,7 +19,7 @@ public class BookingFormViewModelTests
         var model = new BookingFormViewModel
         {
             PatientName = "Test",
-            AppointmentDateTime = DateTime.Now.AddDays(-1),
+            AppointmentDateTime = DateTime.UtcNow.AddDays(-1),
             Description = "Test",
             ContactNumber = "07700900000",
             EmailAddress = "test@example.com"
@@ -35,7 +35,7 @@ public class BookingFormViewModelTests
         var model = new BookingFormViewModel
         {
             PatientName = "Test",
-            AppointmentDateTime = DateTime.Now.AddDays(7),
+            AppointmentDateTime = DateTime.UtcNow.AddDays(7),
             Description = "Test",
             ContactNumber = "07700900000",
             EmailAddress = "test@example.com"

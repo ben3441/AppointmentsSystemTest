@@ -31,7 +31,7 @@ public class BookingFormViewModel : IValidatableObject
 
     public IEnumerable<ValidationResult> Validate(ValidationContext validationContext)
     {
-        if (AppointmentDateTime.HasValue && AppointmentDateTime.Value <= DateTime.Now)
+        if (AppointmentDateTime.HasValue && AppointmentDateTime.Value <= DateTime.UtcNow)
         {
             yield return new ValidationResult(
                 "Appointment date must be in the future.",

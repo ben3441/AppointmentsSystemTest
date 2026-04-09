@@ -1,7 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using SixBee.App.Data;
 using SixBee.App.Models;
-using SixBee.App.ViewModels;
 
 namespace SixBee.App.Services;
 
@@ -14,17 +13,9 @@ public class AppointmentService : IAppointmentService
         _db = db;
     }
 
-    public async Task<Appointment> CreateAsync(BookingFormViewModel model)
+    public async Task<Appointment> CreateAsync(Appointment appointment)
     {
-        var appointment = new Appointment
-        {
-            PatientName = model.PatientName,
-            AppointmentDateTime = model.AppointmentDateTime!.Value,
-            Description = model.Description,
-            ContactNumber = model.ContactNumber,
-            EmailAddress = model.EmailAddress,
-            Status = AppointmentStatus.Pending
-        };
+        appointment.Status = AppointmentStatus.Pending;
 
         _db.Appointments.Add(appointment);
         await _db.SaveChangesAsync();
@@ -55,17 +46,17 @@ public class AppointmentService : IAppointmentService
         return true;
     }
 
-    public async Task<bool> UpdateAsync(AppointmentEditViewModel model)
+    public async Task<bool> UpdateAsync(Appointment updated)
     {
-        var appointment = await _db.Appointments.FindAsync(model.Id);
+        var appointment = await _db.Appointments.FindAsync(updated.Id);
         if (appointment is null)
             return false;
 
-        appointment.PatientName = model.PatientName;
-        appointment.AppointmentDateTime = model.AppointmentDateTime!.Value;
-        appointment.Description = model.Description;
-        appointment.ContactNumber = model.ContactNumber;
-        appointment.EmailAddress = model.EmailAddress;
+        appointment.PatientName = updated.PatientName;
+        appointment.AppointmentDateTime = updated.AppointmentDateTime;
+        appointment.Description = updated.Description;
+        appointment.ContactNumber = updated.ContactNumber;
+        appointment.EmailAddress = updated.EmailAddress;
 
         await _db.SaveChangesAsync();
         return true;

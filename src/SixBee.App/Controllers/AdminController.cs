@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using SixBee.App.Models;
 using SixBee.App.Services;
 using SixBee.App.ViewModels;
 
@@ -55,7 +56,17 @@ public class AdminController : Controller
         if (!ModelState.IsValid)
             return View(model);
 
-        var success = await _appointmentService.UpdateAsync(model);
+        var appointment = new Appointment
+        {
+            Id = model.Id,
+            PatientName = model.PatientName,
+            AppointmentDateTime = model.AppointmentDateTime!.Value,
+            Description = model.Description,
+            ContactNumber = model.ContactNumber,
+            EmailAddress = model.EmailAddress
+        };
+
+        var success = await _appointmentService.UpdateAsync(appointment);
         if (!success)
             return NotFound();
 
