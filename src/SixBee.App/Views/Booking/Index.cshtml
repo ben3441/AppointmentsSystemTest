@@ -1,0 +1,45 @@
+@model SixBee.App.ViewModels.BookingFormViewModel
+@{
+    ViewData["Title"] = "Book an Appointment";
+}
+
+<h1>Book an Appointment</h1>
+<p>Fill in the form below to request an appointment.</p>
+
+<form asp-action="Index" method="post">
+    <div>
+        <label asp-for="PatientName"></label>
+        <input asp-for="PatientName" type="text" />
+        <span asp-validation-for="PatientName"></span>
+    </div>
+
+    <div>
+        <label asp-for="AppointmentDateTime"></label>
+        <input asp-for="AppointmentDateTime" type="datetime-local" />
+        <span asp-validation-for="AppointmentDateTime"></span>
+    </div>
+
+    <div>
+        <label asp-for="Description"></label>
+        <textarea asp-for="Description" rows="4"></textarea>
+        <span asp-validation-for="Description"></span>
+    </div>
+
+    <div>
+        <label asp-for="ContactNumber"></label>
+        <input asp-for="ContactNumber" type="tel" />
+        <span asp-validation-for="ContactNumber"></span>
+    </div>
+
+    <div>
+        <label asp-for="EmailAddress"></label>
+        <input asp-for="EmailAddress" type="email" />
+        <span asp-validation-for="EmailAddress"></span>
+    </div>
+
+    <button type="submit">Submit Appointment</button>
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}
