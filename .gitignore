@@ -490,5 +490,7 @@ $RECYCLE.BIN/
 # Vim temporary swap files
 *.swp
 
-# Override *.app pattern matching our project directory name
+# Override patterns matching our project directories
 !src/SixBee.App/
+!tests/
+!tests/SixBee.App.Tests/
