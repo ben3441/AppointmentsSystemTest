@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using SixBee.App.Services;
+using SixBee.App.ViewModels;
 
 namespace SixBee.App.Controllers;
 
@@ -25,6 +26,39 @@ public class AdminController : Controller
     public async Task<IActionResult> Approve(int id)
     {
         await _appointmentService.ApproveAsync(id);
+        return RedirectToAction(nameof(Index));
+    }
+
+    public async Task<IActionResult> Edit(int id)
+    {
+        var appointment = await _appointmentService.GetByIdAsync(id);
+        if (appointment is null)
+            return NotFound();
+
+        var model = new AppointmentEditViewModel
+        {
+            Id = appointment.Id,
+            PatientName = appointment.PatientName,
+            AppointmentDateTime = appointment.AppointmentDateTime,
+            Description = appointment.Description,
+            ContactNumber = appointment.ContactNumber,
+            EmailAddress = appointment.EmailAddress
+        };
+
+        return View(model);
+    }
+
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> Edit(AppointmentEditViewModel model)
+    {
+        if (!ModelState.IsValid)
+            return View(model);
+
+        var success = await _appointmentService.UpdateAsync(model);
+        if (!success)
+            return NotFound();
+
         return RedirectToAction(nameof(Index));
     }
 

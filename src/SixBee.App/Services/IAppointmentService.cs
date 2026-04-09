@@ -9,5 +9,6 @@ public interface IAppointmentService
     Task<List<Appointment>> GetAllOrderedByDateAsync();
     Task<Appointment?> GetByIdAsync(int id);
     Task<bool> ApproveAsync(int id);
+    Task<bool> UpdateAsync(AppointmentEditViewModel model);
     Task<bool> DeleteAsync(int id);
 }

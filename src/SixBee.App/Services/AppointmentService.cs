@@ -55,6 +55,22 @@ public class AppointmentService : IAppointmentService
         return true;
     }
 
+    public async Task<bool> UpdateAsync(AppointmentEditViewModel model)
+    {
+        var appointment = await _db.Appointments.FindAsync(model.Id);
+        if (appointment is null)
+            return false;
+
+        appointment.PatientName = model.PatientName;
+        appointment.AppointmentDateTime = model.AppointmentDateTime!.Value;
+        appointment.Description = model.Description;
+        appointment.ContactNumber = model.ContactNumber;
+        appointment.EmailAddress = model.EmailAddress;
+
+        await _db.SaveChangesAsync();
+        return true;
+    }
+
     public async Task<bool> DeleteAsync(int id)
     {
         var appointment = await _db.Appointments.FindAsync(id);
