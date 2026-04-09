@@ -10,6 +10,7 @@ public class AppDbContext : DbContext
     }
 
     public DbSet<Appointment> Appointments => Set<Appointment>();
+    public DbSet<AdminUser> AdminUsers => Set<AdminUser>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -18,6 +19,11 @@ public class AppDbContext : DbContext
         modelBuilder.Entity<Appointment>(entity =>
         {
             entity.HasIndex(a => a.AppointmentDateTime);
+        });
+
+        modelBuilder.Entity<AdminUser>(entity =>
+        {
+            entity.HasIndex(a => a.Email).IsUnique();
         });
     }
 
