@@ -107,6 +107,21 @@ public class AppointmentServiceTests
     }
 
     [Fact]
+    public async Task CreateAsync_NormalisesUnspecifiedDateTimeToUtc()
+    {
+        using var db = CreateDbContext();
+        var service = new AppointmentService(db);
+
+        var appointment = MakeAppointment();
+        // Simulate what datetime-local HTML input produces
+        appointment.AppointmentDateTime = new DateTime(2030, 6, 15, 10, 0, 0, DateTimeKind.Unspecified);
+
+        var result = await service.CreateAsync(appointment);
+
+        Assert.Equal(DateTimeKind.Utc, result.AppointmentDateTime.Kind);
+    }
+
+    [Fact]
     public async Task UpdateAsync_UpdatesAppointmentFields()
     {
         using var db = CreateDbContext();

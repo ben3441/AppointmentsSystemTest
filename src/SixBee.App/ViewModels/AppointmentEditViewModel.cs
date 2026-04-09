@@ -20,8 +20,7 @@ public class AppointmentEditViewModel
     public string Description { get; set; } = string.Empty;
 
     [Required(ErrorMessage = "Contact number is required.")]
-    [MaxLength(20, ErrorMessage = "Contact number must be 20 characters or fewer.")]
-    [Phone(ErrorMessage = "Please enter a valid contact number.")]
+    [RegularExpression(@"^[0-9\s\+\-]{7,20}$", ErrorMessage = "Please enter a valid contact number (7–20 digits).")]
     [Display(Name = "Contact Number")]
     public string ContactNumber { get; set; } = string.Empty;
 

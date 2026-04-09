@@ -46,6 +46,11 @@ public class AppDbContext : DbContext
 
         foreach (var entry in entries)
         {
+            if (entry.State == EntityState.Added || entry.State == EntityState.Modified)
+            {
+                NormaliseDateTimeKinds(entry.Entity);
+            }
+
             if (entry.State == EntityState.Added)
             {
                 entry.Entity.CreatedAt = now;
@@ -56,5 +61,14 @@ public class AppDbContext : DbContext
                 entry.Entity.UpdatedAt = now;
             }
         }
+    }
+
+    private static void NormaliseDateTimeKinds(Appointment entity)
+    {
+        // Npgsql requires DateTime.Kind == Utc for timestamptz columns.
+        // The datetime-local HTML input produces Kind=Unspecified, so we
+        // normalise here to prevent ArgumentException on save.
+        if (entity.AppointmentDateTime.Kind != DateTimeKind.Utc)
+            entity.AppointmentDateTime = DateTime.SpecifyKind(entity.AppointmentDateTime, DateTimeKind.Utc);
     }
 }
