@@ -1,0 +1,55 @@
+@model List<SixBee.App.Models.Appointment>
+@{
+    ViewData["Title"] = "Appointments";
+}
+
+<h1>Appointments</h1>
+
+@if (!Model.Any())
+{
+    <p>No appointments found.</p>
+}
+else
+{
+    <table>
+        <thead>
+            <tr>
+                <th>Name</th>
+                <th>Date &amp; Time</th>
+                <th>Desc</th>
+                <th>Contact Number</th>
+                <th>Email Address</th>
+                <th>Status</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var appointment in Model)
+            {
+                var rowStyle = appointment.Status == SixBee.App.Models.AppointmentStatus.Approved
+                    ? "background-color: #d4edda;"
+                    : "";
+                <tr style="@rowStyle">
+                    <td>@appointment.PatientName</td>
+                    <td>@appointment.AppointmentDateTime.ToString("dd/MM/yyyy HH:mm")</td>
+                    <td>@appointment.Description</td>
+                    <td>@appointment.ContactNumber</td>
+                    <td>@appointment.EmailAddress</td>
+                    <td>@appointment.Status</td>
+                    <td>
+                        @if (appointment.Status != SixBee.App.Models.AppointmentStatus.Approved)
+                        {
+                            <form asp-action="Approve" asp-route-id="@appointment.Id" method="post" style="display:inline;">
+                                <button type="submit" title="Approve">&#10003;</button>
+                            </form>
+                        }
+                        <a asp-action="Edit" asp-route-id="@appointment.Id">Edit</a>
+                        <form asp-action="Delete" asp-route-id="@appointment.Id" method="post" style="display:inline;" onsubmit="return confirm('Delete this appointment?');">
+                            <button type="submit" title="Delete">&#10005;</button>
+                        </form>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}
