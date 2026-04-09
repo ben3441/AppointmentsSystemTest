@@ -2,6 +2,7 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using SixBee.App.Models;
 using SixBee.App.Services;
+using SixBee.App.Utilities;
 using SixBee.App.ViewModels;
 
 namespace SixBee.App.Controllers;
@@ -36,11 +37,11 @@ public class AdminController : Controller
         if (appointment is null)
             return NotFound();
 
-        var model = new AppointmentEditViewModel
+        var model = new AppointmentFormViewModel
         {
             Id = appointment.Id,
             PatientName = appointment.PatientName,
-            AppointmentDateTime = appointment.AppointmentDateTime,
+            AppointmentDateTime = ClinicTime.ToLocalDateTime(appointment.AppointmentDateTime),
             Description = appointment.Description,
             ContactNumber = appointment.ContactNumber,
             EmailAddress = appointment.EmailAddress
@@ -51,16 +52,19 @@ public class AdminController : Controller
 
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> Edit(AppointmentEditViewModel model)
+    public async Task<IActionResult> Edit(AppointmentFormViewModel model)
     {
         if (!ModelState.IsValid)
             return View(model);
 
+        if (!model.Id.HasValue)
+            return BadRequest();
+
         var appointment = new Appointment
         {
-            Id = model.Id,
+            Id = model.Id.Value,
             PatientName = model.PatientName,
-            AppointmentDateTime = model.AppointmentDateTime!.Value,
+            AppointmentDateTime = ClinicTime.ToUtcDateTimeOffset(model.AppointmentDateTime!.Value),
             Description = model.Description,
             ContactNumber = model.ContactNumber,
             EmailAddress = model.EmailAddress

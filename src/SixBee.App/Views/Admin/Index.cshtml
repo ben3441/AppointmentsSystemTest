@@ -4,6 +4,7 @@
 }
 
 <h1 class="text-2xl font-bold mb-6">Appointments</h1>
+<p class="text-sm text-gray-600 mb-4">Times are shown in West Yorkshire local time.</p>
 
 @if (!Model.Any())
 {
@@ -32,9 +33,10 @@ else
                     var rowClass = appointment.Status == SixBee.App.Models.AppointmentStatus.Approved
                         ? "bg-green-50"
                         : "";
+                    var localAppointmentDateTime = ClinicTime.ToLocalDateTime(appointment.AppointmentDateTime);
                     <tr class="@rowClass text-sm">
                         <td class="px-4 py-3">@appointment.PatientName</td>
-                        <td class="px-4 py-3">@appointment.AppointmentDateTime.ToString("dd/MM/yyyy HH:mm")</td>
+                        <td class="px-4 py-3">@localAppointmentDateTime.ToString("dd/MM/yyyy HH:mm")</td>
                         <td class="px-4 py-3 max-w-xs truncate">@appointment.Description</td>
                         <td class="px-4 py-3">@appointment.ContactNumber</td>
                         <td class="px-4 py-3">@appointment.EmailAddress</td>

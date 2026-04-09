@@ -1,9 +1,12 @@
 using System.ComponentModel.DataAnnotations;
+using SixBee.App.Utilities;
 
 namespace SixBee.App.ViewModels;
 
-public class BookingFormViewModel : IValidatableObject
+public class AppointmentFormViewModel : IValidatableObject
 {
+    public int? Id { get; set; }
+
     [Required(ErrorMessage = "Name is required.")]
     [MaxLength(200, ErrorMessage = "Name must be 200 characters or fewer.")]
     [Display(Name = "Name")]
@@ -28,9 +31,11 @@ public class BookingFormViewModel : IValidatableObject
     [Display(Name = "Email Address")]
     public string EmailAddress { get; set; } = string.Empty;
 
+    public bool IsNew => Id is null;
+
     public IEnumerable<ValidationResult> Validate(ValidationContext validationContext)
     {
-        if (AppointmentDateTime.HasValue && AppointmentDateTime.Value <= DateTime.UtcNow)
+        if (IsNew && AppointmentDateTime.HasValue && AppointmentDateTime.Value <= ClinicTime.NowLocal)
         {
             yield return new ValidationResult(
                 "Appointment date must be in the future.",

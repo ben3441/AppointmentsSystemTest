@@ -87,14 +87,15 @@ dotnet ef migrations add <Name> --project src/SixBee.App
 src/SixBee.App/
   Controllers/     BookingController, AccountController, AdminController
   Models/          Appointment, AdminUser, AppointmentStatus
-  ViewModels/      BookingFormViewModel, LoginViewModel, AppointmentEditViewModel
+  ViewModels/      AppointmentFormViewModel, LoginViewModel
   Services/        AppointmentService, AuthService (+ interfaces)
   Data/            AppDbContext, SeedData, Migrations/
   Views/           Razor views per controller + shared layout
 
 tests/SixBee.App.Tests/
   Services/        AppointmentService tests (7 tests)
-  ViewModels/      BookingFormViewModel validation tests (3 tests)
+  ViewModels/      AppointmentFormViewModel validation tests (4 tests)
+  Utilities/       ClinicTime timezone conversion tests (2 tests)
 ```
 
 ## Assumptions and Trade-offs
@@ -113,7 +114,7 @@ tests/SixBee.App.Tests/
 
 7. **Server-rendered only** — No SPA, no JavaScript framework. Razor views keep the stack simple and fully functional without client-side rendering.
 
-8. **UTC throughout** — Timestamps and date validation use `DateTime.UtcNow` consistently.
+8. **UTC storage, UK local input/display** — Appointments are stored in UTC, but form entry and admin display are converted to West Yorkshire local time to avoid BST/GMT drift.
 
 ## Further Reading
 

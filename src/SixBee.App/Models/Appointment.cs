@@ -11,7 +11,7 @@ public class Appointment
     public string PatientName { get; set; } = string.Empty;
 
     [Required]
-    public DateTime AppointmentDateTime { get; set; }
+    public DateTimeOffset AppointmentDateTime { get; set; }
 
     [Required]
     public string Description { get; set; } = string.Empty;
@@ -27,7 +27,7 @@ public class Appointment
 
     public AppointmentStatus Status { get; set; } = AppointmentStatus.Pending;
 
-    public DateTime CreatedAt { get; set; }
+    public DateTimeOffset CreatedAt { get; set; }
 
-    public DateTime UpdatedAt { get; set; }
+    public DateTimeOffset UpdatedAt { get; set; }
 }

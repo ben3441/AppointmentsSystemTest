@@ -1,11 +1,12 @@
 using System.ComponentModel.DataAnnotations;
+using SixBee.App.Utilities;
 using SixBee.App.ViewModels;
 
 namespace SixBee.App.Tests.ViewModels;
 
-public class BookingFormViewModelTests
+public class AppointmentFormViewModelTests
 {
-    private static List<ValidationResult> Validate(BookingFormViewModel model)
+    private static List<ValidationResult> Validate(AppointmentFormViewModel model)
     {
         var context = new ValidationContext(model);
         var results = new List<ValidationResult>();
@@ -14,12 +15,12 @@ public class BookingFormViewModelTests
     }
 
     [Fact]
-    public void PastDate_FailsValidation()
+    public void NewAppointment_PastDate_FailsValidation()
     {
-        var model = new BookingFormViewModel
+        var model = new AppointmentFormViewModel
         {
             PatientName = "Test",
-            AppointmentDateTime = DateTime.UtcNow.AddDays(-1),
+            AppointmentDateTime = ClinicTime.NowLocal.AddDays(-1),
             Description = "Test",
             ContactNumber = "07700900000",
             EmailAddress = "test@example.com"
@@ -30,12 +31,29 @@ public class BookingFormViewModelTests
     }
 
     [Fact]
-    public void FutureDate_PassesValidation()
+    public void NewAppointment_FutureDate_PassesValidation()
     {
-        var model = new BookingFormViewModel
+        var model = new AppointmentFormViewModel
         {
             PatientName = "Test",
-            AppointmentDateTime = DateTime.UtcNow.AddDays(7),
+            AppointmentDateTime = ClinicTime.NowLocal.AddDays(7),
+            Description = "Test",
+            ContactNumber = "07700900000",
+            EmailAddress = "test@example.com"
+        };
+
+        var results = Validate(model);
+        Assert.Empty(results);
+    }
+
+    [Fact]
+    public void EditAppointment_PastDate_PassesValidation()
+    {
+        var model = new AppointmentFormViewModel
+        {
+            Id = 1,
+            PatientName = "Test",
+            AppointmentDateTime = ClinicTime.NowLocal.AddDays(-1),
             Description = "Test",
             ContactNumber = "07700900000",
             EmailAddress = "test@example.com"
@@ -48,7 +66,7 @@ public class BookingFormViewModelTests
     [Fact]
     public void MissingRequiredFields_FailsValidation()
     {
-        var model = new BookingFormViewModel();
+        var model = new AppointmentFormViewModel();
 
         var results = Validate(model);
         Assert.NotEmpty(results);

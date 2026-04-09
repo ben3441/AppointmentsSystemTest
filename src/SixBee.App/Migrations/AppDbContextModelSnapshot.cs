@@ -45,7 +45,7 @@ namespace SixBee.App.Migrations
                     b.HasIndex("Email")
                         .IsUnique();
 
-                    b.ToTable("AdminUsers");
+                    b.ToTable("AdminUsers", (string)null);
                 });
 
             modelBuilder.Entity("SixBee.App.Models.Appointment", b =>
@@ -56,7 +56,7 @@ namespace SixBee.App.Migrations
 
                     NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
 
-                    b.Property<DateTime>("AppointmentDateTime")
+                    b.Property<DateTimeOffset>("AppointmentDateTime")
                         .HasColumnType("timestamp with time zone");
 
                     b.Property<string>("ContactNumber")
@@ -64,7 +64,7 @@ namespace SixBee.App.Migrations
                         .HasMaxLength(20)
                         .HasColumnType("character varying(20)");
 
-                    b.Property<DateTime>("CreatedAt")
+                    b.Property<DateTimeOffset>("CreatedAt")
                         .HasColumnType("timestamp with time zone");
 
                     b.Property<string>("Description")
@@ -84,14 +84,14 @@ namespace SixBee.App.Migrations
                     b.Property<int>("Status")
                         .HasColumnType("integer");
 
-                    b.Property<DateTime>("UpdatedAt")
+                    b.Property<DateTimeOffset>("UpdatedAt")
                         .HasColumnType("timestamp with time zone");
 
                     b.HasKey("Id");
 
                     b.HasIndex("AppointmentDateTime");
 
-                    b.ToTable("Appointments");
+                    b.ToTable("Appointments", (string)null);
                 });
 #pragma warning restore 612, 618
         }

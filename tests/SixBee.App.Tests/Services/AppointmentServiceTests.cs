@@ -2,6 +2,7 @@ using Microsoft.EntityFrameworkCore;
 using SixBee.App.Data;
 using SixBee.App.Models;
 using SixBee.App.Services;
+using SixBee.App.Utilities;
 
 namespace SixBee.App.Tests.Services;
 
@@ -20,7 +21,7 @@ public class AppointmentServiceTests
         return new Appointment
         {
             PatientName = name,
-            AppointmentDateTime = DateTime.UtcNow.AddDays(daysFromNow),
+            AppointmentDateTime = DateTimeOffset.UtcNow.AddDays(daysFromNow),
             Description = "Test appointment",
             ContactNumber = "07700900000",
             EmailAddress = "test@example.com"
@@ -107,18 +108,17 @@ public class AppointmentServiceTests
     }
 
     [Fact]
-    public async Task CreateAsync_NormalisesUnspecifiedDateTimeToUtc()
+    public async Task CreateAsync_PreservesUtcAppointmentDateTimeOffset()
     {
         using var db = CreateDbContext();
         var service = new AppointmentService(db);
 
         var appointment = MakeAppointment();
-        // Simulate what datetime-local HTML input produces
-        appointment.AppointmentDateTime = new DateTime(2030, 6, 15, 10, 0, 0, DateTimeKind.Unspecified);
+        appointment.AppointmentDateTime = ClinicTime.ToUtcDateTimeOffset(new DateTime(2030, 6, 15, 10, 0, 0));
 
         var result = await service.CreateAsync(appointment);
 
-        Assert.Equal(DateTimeKind.Utc, result.AppointmentDateTime.Kind);
+        Assert.Equal(TimeSpan.Zero, result.AppointmentDateTime.Offset);
     }
 
     [Fact]
@@ -133,7 +133,7 @@ public class AppointmentServiceTests
         {
             Id = appointment.Id,
             PatientName = "Updated Name",
-            AppointmentDateTime = DateTime.UtcNow.AddDays(10),
+            AppointmentDateTime = DateTimeOffset.UtcNow.AddDays(10),
             Description = "Updated description",
             ContactNumber = "07700900007",
             EmailAddress = "updated@example.com"
@@ -145,5 +145,30 @@ public class AppointmentServiceTests
         var fetched = await service.GetByIdAsync(appointment.Id);
         Assert.Equal("Updated Name", fetched!.PatientName);
         Assert.Equal("Updated description", fetched.Description);
+    }
+
+    [Fact]
+    public async Task UpdateAsync_SetsUpdatedAtTimestamp()
+    {
+        using var db = CreateDbContext();
+        var service = new AppointmentService(db);
+
+        var appointment = await service.CreateAsync(MakeAppointment());
+        var originalUpdatedAt = appointment.UpdatedAt;
+
+        var updated = new Appointment
+        {
+            Id = appointment.Id,
+            PatientName = "Changed",
+            AppointmentDateTime = appointment.AppointmentDateTime,
+            Description = appointment.Description,
+            ContactNumber = appointment.ContactNumber,
+            EmailAddress = appointment.EmailAddress
+        };
+
+        await service.UpdateAsync(updated);
+
+        var fetched = await service.GetByIdAsync(appointment.Id);
+        Assert.True(fetched!.UpdatedAt >= originalUpdatedAt);
     }
 }

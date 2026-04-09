@@ -15,7 +15,11 @@ public class AppointmentService : IAppointmentService
 
     public async Task<Appointment> CreateAsync(Appointment appointment)
     {
+        var now = DateTimeOffset.UtcNow;
+
         appointment.Status = AppointmentStatus.Pending;
+        appointment.CreatedAt = now;
+        appointment.UpdatedAt = now;
 
         _db.Appointments.Add(appointment);
         await _db.SaveChangesAsync();
@@ -42,6 +46,7 @@ public class AppointmentService : IAppointmentService
             return false;
 
         appointment.Status = AppointmentStatus.Approved;
+        appointment.UpdatedAt = DateTimeOffset.UtcNow;
         await _db.SaveChangesAsync();
         return true;
     }
@@ -57,6 +62,7 @@ public class AppointmentService : IAppointmentService
         appointment.Description = updated.Description;
         appointment.ContactNumber = updated.ContactNumber;
         appointment.EmailAddress = updated.EmailAddress;
+        appointment.UpdatedAt = DateTimeOffset.UtcNow;
 
         await _db.SaveChangesAsync();
         return true;
