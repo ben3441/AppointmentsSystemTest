@@ -3,44 +3,52 @@
     ViewData["Title"] = "Edit Appointment";
 }
 
-<h1>Edit Appointment</h1>
+<div class="max-w-lg mx-auto">
+    <h1 class="text-2xl font-bold mb-6">Edit Appointment</h1>
 
-<form asp-action="Edit" method="post">
-    <input asp-for="Id" type="hidden" />
+    <form asp-action="Edit" method="post" class="space-y-4">
+        <input asp-for="Id" type="hidden" />
 
-    <div>
-        <label asp-for="PatientName"></label>
-        <input asp-for="PatientName" type="text" />
-        <span asp-validation-for="PatientName"></span>
-    </div>
+        <div>
+            <label asp-for="PatientName" class="block text-sm font-medium text-gray-700 mb-1"></label>
+            <input asp-for="PatientName" type="text" class="w-full rounded border border-gray-300 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500" />
+            <span asp-validation-for="PatientName" class="text-red-600 text-sm"></span>
+        </div>
 
-    <div>
-        <label asp-for="AppointmentDateTime"></label>
-        <input asp-for="AppointmentDateTime" type="datetime-local" />
-        <span asp-validation-for="AppointmentDateTime"></span>
-    </div>
+        <div>
+            <label asp-for="AppointmentDateTime" class="block text-sm font-medium text-gray-700 mb-1"></label>
+            <input asp-for="AppointmentDateTime" type="datetime-local" class="w-full rounded border border-gray-300 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500" />
+            <span asp-validation-for="AppointmentDateTime" class="text-red-600 text-sm"></span>
+        </div>
 
-    <div>
-        <label asp-for="Description"></label>
-        <textarea asp-for="Description" rows="4"></textarea>
-        <span asp-validation-for="Description"></span>
-    </div>
+        <div>
+            <label asp-for="Description" class="block text-sm font-medium text-gray-700 mb-1"></label>
+            <textarea asp-for="Description" rows="4" class="w-full rounded border border-gray-300 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"></textarea>
+            <span asp-validation-for="Description" class="text-red-600 text-sm"></span>
+        </div>
 
-    <div>
-        <label asp-for="ContactNumber"></label>
-        <input asp-for="ContactNumber" type="tel" />
-        <span asp-validation-for="ContactNumber"></span>
-    </div>
+        <div>
+            <label asp-for="ContactNumber" class="block text-sm font-medium text-gray-700 mb-1"></label>
+            <input asp-for="ContactNumber" type="tel" class="w-full rounded border border-gray-300 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500" />
+            <span asp-validation-for="ContactNumber" class="text-red-600 text-sm"></span>
+        </div>
 
-    <div>
-        <label asp-for="EmailAddress"></label>
-        <input asp-for="EmailAddress" type="email" />
-        <span asp-validation-for="EmailAddress"></span>
-    </div>
+        <div>
+            <label asp-for="EmailAddress" class="block text-sm font-medium text-gray-700 mb-1"></label>
+            <input asp-for="EmailAddress" type="email" class="w-full rounded border border-gray-300 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500" />
+            <span asp-validation-for="EmailAddress" class="text-red-600 text-sm"></span>
+        </div>
 
-    <button type="submit">Save Changes</button>
-    <a asp-action="Index">Cancel</a>
-</form>
+        <div class="flex gap-3">
+            <button type="submit" class="flex-1 bg-blue-600 text-white rounded py-2 px-4 font-medium hover:bg-blue-700 transition">
+                Save Changes
+            </button>
+            <a asp-action="Index" class="flex-1 text-center border border-gray-300 rounded py-2 px-4 text-gray-700 hover:bg-gray-50 transition">
+                Cancel
+            </a>
+        </div>
+    </form>
+</div>
 
 @section Scripts {
     <partial name="_ValidationScriptsPartial" />

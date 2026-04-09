@@ -6,15 +6,32 @@
     <title>@ViewData["Title"] - SixBee HealthTech</title>
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
 </head>
-<body>
-    <header>
-        <nav>
-            <a href="/">SixBee HealthTech</a>
+<body class="bg-gray-50 min-h-screen flex flex-col">
+    <header class="bg-white shadow-sm">
+        <nav class="max-w-5xl mx-auto px-4 py-3 flex items-center justify-between">
+            <a href="/" class="text-lg font-semibold text-blue-700">SixBee HealthTech</a>
+            <div class="flex items-center gap-4">
+                @if (User.Identity?.IsAuthenticated == true)
+                {
+                    <a asp-controller="Admin" asp-action="Index" class="text-sm text-gray-600 hover:text-gray-900">Appointments</a>
+                    <form asp-controller="Account" asp-action="Logout" method="post" class="inline">
+                        <button type="submit" class="text-sm text-gray-600 hover:text-gray-900">Logout</button>
+                    </form>
+                }
+                else
+                {
+                    <a asp-controller="Booking" asp-action="Index" class="text-sm text-gray-600 hover:text-gray-900">Book Appointment</a>
+                    <a asp-controller="Account" asp-action="Login" class="text-sm text-gray-600 hover:text-gray-900">Admin</a>
+                }
+            </div>
         </nav>
     </header>
-    <main>
+    <main class="max-w-5xl mx-auto px-4 py-8 flex-1 w-full">
         @RenderBody()
     </main>
+    <footer class="text-center text-sm text-gray-400 py-4">
+        &copy; @DateTime.Now.Year SixBee HealthTech
+    </footer>
     <script src="~/lib/jquery/dist/jquery.min.js"></script>
     <script src="~/lib/jquery-validation/dist/jquery.validate.min.js"></script>
     <script src="~/lib/jquery-validation-unobtrusive/dist/jquery.validate.unobtrusive.min.js"></script>

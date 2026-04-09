@@ -3,53 +3,68 @@
     ViewData["Title"] = "Appointments";
 }
 
-<h1>Appointments</h1>
+<h1 class="text-2xl font-bold mb-6">Appointments</h1>
 
 @if (!Model.Any())
 {
-    <p>No appointments found.</p>
+    <div class="bg-gray-100 rounded-lg p-8 text-center text-gray-500">
+        No appointments found.
+    </div>
 }
 else
 {
-    <table>
-        <thead>
-            <tr>
-                <th>Name</th>
-                <th>Date &amp; Time</th>
-                <th>Desc</th>
-                <th>Contact Number</th>
-                <th>Email Address</th>
-                <th>Status</th>
-                <th>Actions</th>
-            </tr>
-        </thead>
-        <tbody>
-            @foreach (var appointment in Model)
-            {
-                var rowStyle = appointment.Status == SixBee.App.Models.AppointmentStatus.Approved
-                    ? "background-color: #d4edda;"
-                    : "";
-                <tr style="@rowStyle">
-                    <td>@appointment.PatientName</td>
-                    <td>@appointment.AppointmentDateTime.ToString("dd/MM/yyyy HH:mm")</td>
-                    <td>@appointment.Description</td>
-                    <td>@appointment.ContactNumber</td>
-                    <td>@appointment.EmailAddress</td>
-                    <td>@appointment.Status</td>
-                    <td>
-                        @if (appointment.Status != SixBee.App.Models.AppointmentStatus.Approved)
-                        {
-                            <form asp-action="Approve" asp-route-id="@appointment.Id" method="post" style="display:inline;">
-                                <button type="submit" title="Approve">&#10003;</button>
-                            </form>
-                        }
-                        <a asp-action="Edit" asp-route-id="@appointment.Id">Edit</a>
-                        <form asp-action="Delete" asp-route-id="@appointment.Id" method="post" style="display:inline;" onsubmit="return confirm('Delete this appointment?');">
-                            <button type="submit" title="Delete">&#10005;</button>
-                        </form>
-                    </td>
+    <div class="overflow-x-auto">
+        <table class="w-full border-collapse bg-white rounded-lg shadow-sm">
+            <thead>
+                <tr class="bg-gray-50 text-left text-sm font-medium text-gray-600">
+                    <th class="px-4 py-3">Name</th>
+                    <th class="px-4 py-3">Date &amp; Time</th>
+                    <th class="px-4 py-3">Desc</th>
+                    <th class="px-4 py-3">Contact Number</th>
+                    <th class="px-4 py-3">Email Address</th>
+                    <th class="px-4 py-3">Status</th>
+                    <th class="px-4 py-3">Actions</th>
                 </tr>
-            }
-        </tbody>
-    </table>
+            </thead>
+            <tbody class="divide-y divide-gray-100">
+                @foreach (var appointment in Model)
+                {
+                    var rowClass = appointment.Status == SixBee.App.Models.AppointmentStatus.Approved
+                        ? "bg-green-50"
+                        : "";
+                    <tr class="@rowClass text-sm">
+                        <td class="px-4 py-3">@appointment.PatientName</td>
+                        <td class="px-4 py-3">@appointment.AppointmentDateTime.ToString("dd/MM/yyyy HH:mm")</td>
+                        <td class="px-4 py-3 max-w-xs truncate">@appointment.Description</td>
+                        <td class="px-4 py-3">@appointment.ContactNumber</td>
+                        <td class="px-4 py-3">@appointment.EmailAddress</td>
+                        <td class="px-4 py-3">
+                            @if (appointment.Status == SixBee.App.Models.AppointmentStatus.Approved)
+                            {
+                                <span class="inline-block bg-green-100 text-green-800 text-xs font-medium px-2 py-1 rounded">Approved</span>
+                            }
+                            else
+                            {
+                                <span class="inline-block bg-yellow-100 text-yellow-800 text-xs font-medium px-2 py-1 rounded">Pending</span>
+                            }
+                        </td>
+                        <td class="px-4 py-3">
+                            <div class="flex items-center gap-2">
+                                @if (appointment.Status != SixBee.App.Models.AppointmentStatus.Approved)
+                                {
+                                    <form asp-action="Approve" asp-route-id="@appointment.Id" method="post" class="inline">
+                                        <button type="submit" class="text-green-600 hover:text-green-800" title="Approve">&#10003;</button>
+                                    </form>
+                                }
+                                <a asp-action="Edit" asp-route-id="@appointment.Id" class="text-blue-600 hover:text-blue-800 text-sm">Edit</a>
+                                <form asp-action="Delete" asp-route-id="@appointment.Id" method="post" class="inline" onsubmit="return confirm('Delete this appointment?');">
+                                    <button type="submit" class="text-red-600 hover:text-red-800" title="Delete">&#10005;</button>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
 }

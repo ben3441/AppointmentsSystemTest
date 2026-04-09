@@ -1,0 +1,28 @@
+{
+  "name": "appointmentssystemtest",
+  "version": "1.0.0",
+  "main": "index.js",
+  "directories": {
+    "doc": "docs"
+  },
+  "scripts": {
+    "css:build": "tailwindcss -i src/SixBee.App/wwwroot/css/app.css -o src/SixBee.App/wwwroot/css/site.css --minify",
+    "css:watch": "tailwindcss -i src/SixBee.App/wwwroot/css/app.css -o src/SixBee.App/wwwroot/css/site.css --watch"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/ben3441/AppointmentsSystemTest.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "bugs": {
+    "url": "https://github.com/ben3441/AppointmentsSystemTest/issues"
+  },
+  "homepage": "https://github.com/ben3441/AppointmentsSystemTest#readme",
+  "description": "",
+  "devDependencies": {
+    "@tailwindcss/cli": "^4.2.2",
+    "tailwindcss": "^4.2.2"
+  }
+}
